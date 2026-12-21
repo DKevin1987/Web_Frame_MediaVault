@@ -4,6 +4,18 @@ import { authenticateWithBiometrics } from "@/services/device/biometricService";
 import { useCallback } from "react";
 import { Alert } from "react-native";
 
+
+/**
+ * Custom React hook die de status en acties voor biometrisch ontgrendelen (vingerafdruk of Face ID) beheert.
+ * Bepaalt of de actieve sessie vergrendeld is en biedt functies om de sessie te ontgrendelen
+ * of om biometrisch inloggen veilig in en uit te schakelen in de instellingen.
+ *
+ * @returns {{
+ *   isLocked: boolean;
+ *   unlockSession: (onError?: (message: string) => void) => Promise<boolean>;
+ *   toggleBiometricSetting: () => Promise<void>;
+ * }} Een object met de vergrendelingsstatus (`isLocked`), een functie om de sessie te ontgrendelen (`unlockSession`) en een functie om de instelling te wisselen (`toggleBiometricSetting`).
+ */
 export function useBiometricUnlock() {
 	const { session, isBiometricUnlocked, unlockWithBiometrics } = useAuth();
 	const { settings, updateSetting } = useSettings();

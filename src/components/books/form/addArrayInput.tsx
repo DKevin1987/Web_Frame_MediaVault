@@ -2,13 +2,34 @@ import { useSettings } from "@/context/SettingsContext";
 import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import AddSelfTitle from "./addSelfTitle";
 
+/** De props voor de `AddArrayInput`-component. */
 interface AddArrayInputProps {
+	/** Het veldlabel dat boven de lijst met invoervelden wordt getoond via `AddSelfTitle`. */
 	title: string;
+	/** De lijst met huidige tekstwaarden voor elk invoerveld. */
 	values: string[];
+	/** De basis-placeholdertekst voor elk invoerveld (wordt bij meerdere velden aangevuld met een volgnummer). */
 	placeholder: string;
+	/**
+	 * Callback die wordt aangeroepen wanneer een waarde wijzigt, of wanneer een veld wordt toegevoegd of verwijderd.
+	 *
+	 * @param {string[]} updated - De bijgewerkte lijst met tekstwaarden.
+	 */
 	onChangeValues: (updated: string[]) => void;
 }
 
+/**
+ * Dynamische formuliercomponent voor het invoeren van een lijst met tekstwaarden (zoals meerdere auteurs of categorieën).
+ * Toont een veldlabel en een lijst met tekstvelden, waarbij de eerste rij een `+`-knop heeft om extra velden toe te voegen
+ * en vervolgrijen een `-`-knop hebben om het veld te verwijderen (er blijft altijd minimaal één veld over).
+ *
+ * @param {AddArrayInputProps} props - De component-props.
+ * @param {string} props.title - De labeltekst boven de invoervelden.
+ * @param {string[]} props.values - De huidige array van invoerwaarden.
+ * @param {string} props.placeholder - De placeholdertekst per invoerveld.
+ * @param {(updated: string[]) => void} props.onChangeValues - Handler bij wijzigingen in de lijst van waarden.
+ * @returns {React.JSX.Element} Een veldlabel gevolgd door één of meer invoervelden met toevoeg-/verwijderknoppen.
+ */
 export default function AddArrayInput({ title, values, placeholder, onChangeValues }: AddArrayInputProps) {
 	const { theme } = useSettings();
 

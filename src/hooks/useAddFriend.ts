@@ -8,6 +8,26 @@ import { parseSharedLink } from "@/utils/share";
 import { useCallback, useMemo, useState } from "react";
 import { Alert } from "react-native";
 
+
+/**
+ * Custom React hook die de volledige status en acties beheert voor het zoeken en toevoegen van vrienden.
+ * Ondersteunt het zoeken van gebruikers op gebruikersnaam, het versturen van vriendschapsverzoeken
+ * en het verwerken van gescande QR-codes of gedeelde verlanglijst-links.
+ *
+ * BELANGRIJK: De camera leest alleen EAN-13/EAN-8; QR-codes scannen is nog niet beschikbaar.
+ *
+ * @returns {{
+ *   friendQuery: string;
+ *   results: Friend[];
+ *   searching: boolean;
+ *   hasSearched: boolean;
+ *   sendingToId: string | null;
+ *   existingFriendIds: Set<string>;
+ *   handleSearch: (rawQuery: string) => Promise<void>;
+ *   handleSendRequest: (targetUser: Friend) => Promise<void>;
+ *   handleScanCode: (scannedCode: string) => Promise<void>;
+ * }} Een object met de huidige zoekterm (`friendQuery`), de zoekresultaten (`results`), laad- en zoekstatussen (`searching`, `hasSearched`, `sendingToId`), een set met ID's van bestaande vrienden (`existingFriendIds`) en de handlerfuncties `handleSearch`, `handleSendRequest` en `handleScanCode`.
+ */
 export function useAddFriend() {
 	const { session } = useAuth();
 	const { friends, addFriend } = useFriends();

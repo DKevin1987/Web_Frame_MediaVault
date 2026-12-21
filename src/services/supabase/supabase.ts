@@ -5,6 +5,10 @@ import { AppState } from "react-native";
 const supabaseUrl = process.env.EXPO_PUBLIC_SUPABASE_URL!;
 const supabaseKey = process.env.EXPO_PUBLIC_SUPABASE_KEY!;
 
+/**
+ * De geconfigureerde Supabase-clientinstantie voor authenticatie en databasecommunicatie.
+ * Slaat gebruikerssessies lokaal op via AsyncStorage en vernieuwt authenticatietokens automatisch.
+ */
 export const supabase = createClient(supabaseUrl, supabaseKey, {
   auth: {
     storage: AsyncStorage,

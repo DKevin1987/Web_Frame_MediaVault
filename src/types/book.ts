@@ -1,6 +1,13 @@
+/** De mogelijke lees- of bezitsstatussen van een boek binnen de collectie. */
 export type BookStatus = "In bezit" | "Gelezen" | "Verlanglijst";
 
+
 // 1. Het schone object dat je in je React-componenten en Supabase gebruikt
+/**
+ * Vertegenwoordigt een boek binnen de applicatie voor gebruik in React-componenten en synchronisatie.
+ * Bevat zowel de boekmetadata als gebruikersspecifieke gegevens zoals status en synchronisatiestatus.
+ *
+ */
 export interface Book {
 	id: string;             // Unieke UUID in je eigen database
 	userId: string;         // Verplichte Supabase User ID (string/UUID)
@@ -21,7 +28,13 @@ export interface Book {
 	synced: boolean;
 }
 
+
 // 2. Hoe een rij exact uit SQLite komt (arrays als JSON-string, boolean als 0 of 1)
+/**
+ * Vertegenwoordigt de ruwe databasestructuur van een boekrij zoals deze uit SQLite wordt opgehaald.
+ * Gebruikt snake_case kolomnamen, JSON-strings voor arrays en een getal (0 of 1) voor booleans.
+ *
+ */
 export interface BookSQLiteRow {
 	id: string;
 	user_id: string;
@@ -42,6 +55,12 @@ export interface BookSQLiteRow {
 	synced: number;                 // 0 = nog niet in Supabase, 1 = gesynchroniseerd
 }
 
+
+/**
+ * De formulierstatus voor het handmatig toevoegen of bewerken van een boek.
+ * Alle invoervelden zijn hierin als strings of arrays opgeslagen voor directe koppeling aan invoercomponenten.
+ *
+ */
 export interface AddBookFormState {
 	title: string;
 	subtitle: string;
@@ -56,6 +75,12 @@ export interface AddBookFormState {
 	status: BookStatus;
 }
 
+
+/**
+ * Compacte boekgegevens die nodig zijn om een boek weer te geven als item in een lijstweergave
+ * (zoals zoekresultaten of de eigen boekencollectie).
+ *
+ */
 export interface BookListItemData {
 	title: string;
 	authors?: string[];
@@ -65,11 +90,22 @@ export interface BookListItemData {
 }
 
 
+/**
+ * Vertegenwoordigt een identificatienummer van een boek (zoals ISBN-10 of ISBN-13)
+ * met bijbehorend type en waarde.
+ *
+ */
 export interface IndustryIdentifier {
 	type: string;
 	identifier: string;
 }
 
+
+/**
+ * Bevat alle boekgegevens geformatteerd en ge-escaped als veilige strings
+ * voor directe weergave in HTML-sjablonen (bijvoorbeeld bij het genereren van een PDF).
+ *
+ */
 export interface FormattedBookHtml {
 	title: string;
 	subtitle?: string;

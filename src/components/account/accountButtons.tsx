@@ -3,6 +3,13 @@ import BigButton from "../buttons/bigButton";
 import { useAccountActions } from "@/hooks/useAccountActions";
 import { router } from "expo-router";
 
+/**
+ * Knoppengroep op het accountscherm voor accountbeheer en navigatie.
+ * Biedt knoppen om de boekencollectie te exporteren naar PDF, een wachtwoordherstel-e-mail aan te vragen,
+ * uit te loggen, het account definitief te verwijderen en het licentiescherm (`/license`) te openen.
+ *
+ * @returns {React.JSX.Element} Een verticale lijst met actieknoppen voor het gebruikersaccount.
+ */
 export default function AccountButtons() {
 	const {
 		handleExport,

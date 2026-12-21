@@ -1,5 +1,10 @@
 import { Book } from "./book";
 
+/**
+ * Vertegenwoordigt een bevriende gebruiker binnen de applicatie,
+ * inclusief basisgegevens, gekozen avatar, privacy-instellingen en optionele favoriete boeken.
+ *
+ */
 export default interface Friend {
 	id: string;
 	userName: string;

@@ -4,11 +4,23 @@ import { useSettings } from "@/context/SettingsContext";
 import { formatCoverUrl } from "@/utils/format";
 import type { BookListItemData } from "@/types/book";
 
+/** De props voor de `BookListItem`-component. */
 interface BookListItemProps {
+	/** De gestandaardiseerde boekgegevens die in de lijstrij worden weergegeven. */
 	book: BookListItemData;
+	/** Callback die wordt aangeroepen wanneer de gebruiker op het boekitem drukt. */
 	onPress: () => void;
 }
 
+/**
+ * Klikbare lijstrijcomponent voor het weergeven van een boek in de collectie of zoekresultaten.
+ * Toont de beveiligde boekomslag (of een `"Geen cover"`-placeholder) samen met de titel, auteur(s) en uitgever.
+ *
+ * @param {BookListItemProps} props - De component-props.
+ * @param {BookListItemData} props.book - De weer te geven boekgegevens.
+ * @param {() => void} props.onPress - Handler bij het indrukken van het boekitem.
+ * @returns {React.JSX.Element} Een klikbare boekkaart met omslag en metadata.
+ */
 function BookListItemComponent({ book, onPress }: BookListItemProps) {
 	const { theme } = useSettings();
 	const secureImageUrl = formatCoverUrl(book.coverUrl);

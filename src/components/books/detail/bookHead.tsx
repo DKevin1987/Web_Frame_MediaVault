@@ -2,13 +2,29 @@ import { View, Text, Image, StyleSheet } from "react-native";
 import { useSettings } from "@/context/SettingsContext";
 import { formatCoverUrl } from "@/utils/format";
 
+/** De props voor de `BookHead`-component. */
 interface BookHeadProps {
+	/** De hoofdtitel van het boek (valt terug op `"Onbekende titel"`). */
 	title?: string;
+	/** De optionele ondertitel van het boek. */
 	subtitle?: string;
+	/** De lijst met auteurs van het boek (valt terug op `"Onbekende auteur"`). */
 	authors?: string[];
+	/** De optionele afbeeldings-URL van de boekomslag (wordt automatisch omgezet naar HTTPS). */
 	coverUrl?: string | null;
 }
 
+/**
+ * Kopcomponent voor een boekdetailpagina die de boekomslag (of een `"Geen cover"`-placeholder)
+ * links weergeeft en de titel, optionele ondertitel en auteur(s) rechts daarvan toont.
+ *
+ * @param {BookHeadProps} props - De component-props met de basisgegevens van het boek.
+ * @param {string} [props.title] - De titel van het boek.
+ * @param {string} [props.subtitle] - De ondertitel van het boek.
+ * @param {string[]} [props.authors] - De lijst met auteurs.
+ * @param {string | null} [props.coverUrl] - De URL van de boekomslag.
+ * @returns {React.JSX.Element} Een rij met de boekomslag en de belangrijkste titelgegevens.
+ */
 export default function BookHead({ title, subtitle, authors, coverUrl }: BookHeadProps) {
 	const { theme } = useSettings();
 

@@ -1,12 +1,26 @@
 import { View, Text, StyleSheet } from "react-native";
 import { useSettings } from "@/context/SettingsContext";
 
+/** De props voor de `Statistieken`-component. */
 interface StatistiekenProps {
+	/** Het aantal gelezen boeken (standaard `0`). */
 	readCount?: number;
+	/** Het aantal boeken in bezit (standaard `0`). */
 	ownedCount?: number;
+	/** Het aantal boeken op de verlanglijst (standaard `0`). */
 	wishlistCount?: number;
 }
 
+/**
+ * Overzichtscomponent die de boekaantallen voor "Gelezen", "In bezit" en "Verlanglijst"
+ * weergeeft in drie naast elkaar geplaatste kaarten (geformatteerd met voorloopnul, bijv. `05`).
+ *
+ * @param {StatistiekenProps} props - De component-props met de optionele tellingen.
+ * @param {number} [props.readCount=0] - Het aantal gelezen boeken.
+ * @param {number} [props.ownedCount=0] - Het aantal boeken in bezit.
+ * @param {number} [props.wishlistCount=0] - Het aantal boeken op de verlanglijst.
+ * @returns {React.JSX.Element} Een sectie met de drie statistiekkaarten.
+ */
 export default function Statistieken({
 	readCount = 0,
 	ownedCount = 0,

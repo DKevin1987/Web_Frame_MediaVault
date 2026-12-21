@@ -1,12 +1,29 @@
 import { useSettings } from "@/context/SettingsContext";
-import type { FriendRequest } from "@/services/supabase/friendService";
+import { FriendRequest } from "@/types/supabase";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
+/** De props voor de `IncomingRequestsList`-component. */
 interface IncomingRequestsListProps {
+	/** De lijst met openstaande inkomende vriendschapsverzoeken. */
 	requests: FriendRequest[];
+	/**
+	 * Callback die wordt aangeroepen wanneer de gebruiker een verzoek accepteert of weigert.
+	 *
+	 * @param {string} friendshipId - De unieke ID van het vriendschapsrecord.
+	 * @param {boolean} accept - `true` om het verzoek te accepteren, `false` om te weigeren.
+	 */
 	onHandleRequest: (friendshipId: string, accept: boolean) => void;
 }
 
+/**
+ * Sectiecomponent die openstaande inkomende vriendschapsverzoeken toont met knoppen om elk verzoek te accepteren of te weigeren.
+ * Geeft `null` terug wanneer er geen openstaande verzoeken zijn.
+ *
+ * @param {IncomingRequestsListProps} props - De component-props.
+ * @param {FriendRequest[]} props.requests - De lijst met inkomende vriendschapsverzoeken.
+ * @param {(friendshipId: string, accept: boolean) => void} props.onHandleRequest - Handler voor het accepteren of weigeren van een verzoek.
+ * @returns {React.JSX.Element | null} De sectie met vriendschapsverzoeken, of `null` als de lijst leeg is.
+ */
 export default function IncomingRequestsList({ requests, onHandleRequest }: IncomingRequestsListProps) {
 	const { theme } = useSettings();
 

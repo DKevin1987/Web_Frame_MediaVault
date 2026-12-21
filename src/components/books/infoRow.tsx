@@ -1,11 +1,23 @@
 import { View, Text, StyleSheet } from "react-native";
 import { useSettings } from "@/context/SettingsContext";
 
+/** De props voor de `InfoRow`-component. */
 interface InfoRowProps {
+	/** Het label aan de linkerkant van de rij (bijv. `"ISBN"` of `"Uitgever"`). */
 	label: string;
+	/** De bijbehorende waarde die rechts uitgelijnd wordt weergegeven. */
 	value: string;
 }
 
+/**
+ * Detailrijcomponent die een eigenschap-waarde-paar (zoals boekmetadata) naast elkaar toont,
+ * gescheiden door een subtiele onderlijn en gestileerd volgens het actieve kleurthema.
+ *
+ * @param {InfoRowProps} props - De component-props.
+ * @param {string} props.label - De naam van het gegeven.
+ * @param {string} props.value - De waarde van het gegeven.
+ * @returns {React.JSX.Element} Een horizontale detailrij met label en waarde.
+ */
 export default function InfoRow({ label, value }: InfoRowProps) {
 	const { theme } = useSettings();
 

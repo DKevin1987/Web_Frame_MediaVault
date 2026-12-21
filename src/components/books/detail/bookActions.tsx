@@ -6,12 +6,28 @@ import { shareBook } from "@/utils/share";
 import { useState } from "react";
 import { Alert, Pressable, StyleSheet, Text, View } from "react-native";
 
+/** De props voor de `BookActions`-component. */
 interface BookActionsProps {
+	/** Het boekobject waarop de deel- en afdrukacties worden uitgevoerd. */
 	book?: Book;
+	/** Optionele callback die wordt aangeroepen wanneer de gebruiker op "Verwijderen uit collectie" drukt. */
 	onDelete?: () => void;
+	/** Optionele aangepaste handler voor het afdrukken; overschrijft de standaard PDF-export als deze is meegegeven. */
 	onPrint?: () => void;
 }
 
+/**
+ * Actiebalk onderaan een boekdetailpagina met knoppen om het boek te delen, af te drukken als PDF
+ * of uit de collectie te verwijderen.
+ * Handelt PDF-exportfouten zelf af via een `Alert`, terwijl fouten bij het delen via `shareBook` worden doorgegeven.
+ *
+ * @param {BookActionsProps} props - De component-props.
+ * @param {Book} [props.book] - Het boek waarop de acties betrekking hebben.
+ * @param {() => void} [props.onDelete] - Optionele handler voor het verwijderen van het boek.
+ * @param {() => void} [props.onPrint] - Optionele aangepaste afdruk-handler.
+ * @returns {React.JSX.Element} Een verticale rij met drie actieknoppen (`Delen`, `Afdrukken` en `Verwijderen uit collectie`).
+ * @throws {Error} Gooit een fout vanuit `shareBook` (React Native `Share`-API) als het openen van het deelmenu mislukt.
+ */
 export default function BookActions({ book, onDelete, onPrint }: BookActionsProps) {
 	const { theme, screenWidth } = useSettings();
 	const [printing, setPrinting] = useState(false);

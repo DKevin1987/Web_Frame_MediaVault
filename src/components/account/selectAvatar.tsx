@@ -2,13 +2,34 @@ import { View, Text, Pressable, StyleSheet, Image, Modal, FlatList } from "react
 import { useSettings } from "@/context/SettingsContext";
 import { AVATAR_OPTIONS } from "@/constants/avatars";
 
+/** De props voor de `SelectAvatar`-modalcomponent. */
 interface SelectAvatarProps {
+	/** Geeft aan of het keuzervenster (modal) zichtbaar is. */
 	visible: boolean;
+	/** De ID van de momenteel gekozen avatar om deze visueel te markeren (standaard `"avatar_01"`). */
 	selectedAvatarId?: string;
+	/**
+	 * Callback die wordt aangeroepen zodra de gebruiker op een avatar drukt.
+	 *
+	 * @param {string} avatarId - De unieke ID van de nieuw geselecteerde avatar.
+	 */
 	onSelect: (avatarId: string) => void;
+	/** Callback die wordt aangeroepen om de modal te sluiten. */
 	onClose: () => void;
 }
 
+/**
+ * Modalcomponent waarmee de gebruiker een profielfoto kan kiezen uit de beschikbare `AVATAR_OPTIONS`.
+ * Toont de avatars in een raster van drie kolommen, markeert de actieve keuze met een dikkere rand
+ * en sluit het venster automatisch nadat een nieuwe avatar is aangeklikt.
+ *
+ * @param {SelectAvatarProps} props - De component-props.
+ * @param {boolean} props.visible - Of de modal geopend is.
+ * @param {string} [props.selectedAvatarId="avatar_01"] - De ID van de momenteel geselecteerde avatar.
+ * @param {(avatarId: string) => void} props.onSelect - Handler die wordt uitgevoerd bij het kiezen van een avatar.
+ * @param {() => void} props.onClose - Handler om de modal te sluiten.
+ * @returns {React.JSX.Element} Een modaal venster met het avatarraster en een sluitknop.
+ */
 const SelectAvatar = ({
 	visible,
 	selectedAvatarId = "avatar_01",

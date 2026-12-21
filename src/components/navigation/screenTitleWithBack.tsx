@@ -3,6 +3,12 @@ import { StatusBar } from "expo-status-bar";
 import { router } from "expo-router";
 import { useSettings } from "@/context/SettingsContext";
 
+/**
+ * Kopbalkcomponent bovenaan een scherm met een terugknop (`‹ Terug`) om naar het vorige scherm te navigeren
+ * en een `StatusBar` die zich automatisch aanpast aan de donkere of lichte modus.
+ *
+ * @returns {React.JSX.Element} Een headerbalk met de terugknop en statusbalkconfiguratie.
+ */
 export default function ScreenTitleWithBack() {
 	const { isDarkMode, theme, screenWidth } = useSettings();
 

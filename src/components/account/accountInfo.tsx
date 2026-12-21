@@ -4,12 +4,30 @@ import { useSettings } from "@/context/SettingsContext";
 import { getAvatarSource } from "@/constants/avatars";
 import SelectAvatar from "./selectAvatar";
 
+/** De props voor de `AccountInfo`-component. */
 interface AccountInfoProps {
+	/** De weergegeven gebruikersnaam van het account (standaard `"Gebruikersnaam"`). */
 	username?: string;
+	/** Het weergegeven e-mailadres van het account (standaard `"E-mailadres"`). */
 	email?: string;
+	/**
+	 * Optionele callback die wordt aangeroepen nadat de gebruiker een nieuwe avatar heeft gekozen.
+	 *
+	 * @param {string} newAvatarId - De unieke ID van de nieuw geselecteerde avatar.
+	 */
 	onSelectAvatar?: (newAvatarId: string) => void;
 }
 
+/**
+ * Overzichtscomponent op het accountscherm die de huidige profielfoto, gebruikersnaam en het e-mailadres toont.
+ * Biedt een knop om via de `SelectAvatar`-modal een nieuwe profielfoto te kiezen en slaat deze direct op in `SettingsContext`.
+ *
+ * @param {AccountInfoProps} props - De component-props.
+ * @param {string} [props.username="Gebruikersnaam"] - De gebruikersnaam van het account.
+ * @param {string} [props.email="E-mailadres"] - Het e-mailadres van het account.
+ * @param {(newAvatarId: string) => void} [props.onSelectAvatar] - Optionele handler die wordt uitgevoerd bij het wijzigen van de avatar.
+ * @returns {React.JSX.Element} Een sectie met accountgegevens, profielfoto en de modal voor avatarselectie.
+ */
 export default function AccountInfo({
 	username = "Gebruikersnaam",
 	email = "E-mailadres",

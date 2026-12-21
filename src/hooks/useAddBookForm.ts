@@ -4,6 +4,7 @@ import type { AddBookFormState } from "@/types/book";
 import { getErrorMessage } from "@/utils/error";
 import { useCallback, useState } from "react";
 
+/** DEFAULT waarden voor formulier om boek handmatig toe te voegen.  */
 const INITIAL_FORM_STATE: AddBookFormState = {
 	title: "",
 	subtitle: "",
@@ -18,8 +19,23 @@ const INITIAL_FORM_STATE: AddBookFormState = {
 	status: "In bezit",
 };
 
+/**
+ * Het resultaat van een poging om een handmatig ingevoerd boek op te slaan.
+ * Geeft bij succes de opgeslagen boektitel terug (`success: true`), of bij falen een fouttitel en foutmelding (`success: false`).
+ */
 export type SaveBookResult = { success: true; title: string } | { success: false; errorTitle: string; message: string };
 
+/**
+ * Custom React hook die de formulierstatus, veld-updates en validatie beheert voor het handmatig toevoegen van een boek.
+ * Schoont de ingevoerde gegevens op (zoals lege auteurs of categorieën en het paginanummer) en slaat het boek op via `LibraryContext`.
+ *
+ * @returns {{
+ *   form: AddBookFormState;
+ *   updateField: <K extends keyof AddBookFormState>(key: K, value: AddBookFormState[K]) => void;
+ *   saving: boolean;
+ *   saveBook: () => Promise<SaveBookResult | null>;
+ * }} Een object met de huidige formulierwaarden (`form`), een functie om een specifiek veld bij te werken (`updateField`), de opslagstatus (`saving`) en de opslagfunctie (`saveBook`).
+ */
 export function useAddBookForm() {
 	const { addBook } = useLibrary();
 

@@ -2,6 +2,12 @@ import { View, Text, Pressable, StyleSheet } from "react-native";
 import { router } from "expo-router";
 import { useSettings } from "@/context/SettingsContext";
 
+/**
+ * Knopcomponent waarmee de gebruiker naar het scherm navigeert om handmatig een boek aan de collectie toe te voegen (`/addSelfBook`).
+ * Past zijn kleuren automatisch aan op het actieve kleurthema uit `SettingsContext`.
+ *
+ * @returns {React.JSX.Element} Een gestileerde knop voor het handmatig toevoegen van een boek.
+ */
 export default function AddBookButton() {
 	const { theme } = useSettings();
 

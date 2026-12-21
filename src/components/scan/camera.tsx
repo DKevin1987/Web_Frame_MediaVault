@@ -4,10 +4,25 @@ import { ActivityIndicator, Linking, Pressable, StyleSheet, Text, View } from "r
 import { useFocusEffect } from "expo-router";
 import { useSettings } from "@/context/SettingsContext";
 
+/** De props voor de `Camera`-component. */
 interface CameraProps {
+	/**
+	 * Callback die wordt aangeroepen zodra een geldige EAN-13 of EAN-8 barcode is gescand.
+	 *
+	 * @param {string} isbn - De gescande barcodetekst (het ISBN-nummer van het boek).
+	 */
 	onScan: (isbn: string) => void;
 }
 
+/**
+ * Cameracomponent voor het scannen van ISBN-barcodes (EAN-13 en EAN-8) op boeken.
+ * Handelt camerapermissies af, toont indien nodig een knop om toegang aan te vragen of de apparaatinstellingen te openen,
+ * en reset de scanstatus automatisch wanneer het scherm opnieuw focus krijgt.
+ *
+ * @param {CameraProps} props - De component-props.
+ * @param {(isbn: string) => void} props.onScan - Callback die wordt aangeroepen met het gescande ISBN-nummer.
+ * @returns {React.JSX.Element} Een laadindicator, permissie-informatie of het actieve camerabeeld met scan-knop.
+ */
 export default function Camera({ onScan }: CameraProps) {
 	const [permission, requestPermission] = useCameraPermissions();
 	const [scanned, setScanned] = useState(false);

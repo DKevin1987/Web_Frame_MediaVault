@@ -3,7 +3,9 @@ import { View, Text, Pressable, StyleSheet } from "react-native";
 import { router } from "expo-router";
 import { useSettings } from "@/context/SettingsContext";
 
+/** De props voor de `ShortCuts`-navigatiebalk. */
 interface ShortCutsProps {
+	/** De ID van het momenteel actieve scherm (`"home"`, `"scan"`, `"search"`, `"collectie"`, `"vrienden"` of `"account"`) om dit tabblad visueel te markeren. */
 	activeScreen: string;
 }
 
@@ -16,6 +18,15 @@ const TABS = [
 	{ id: "account", label: "Settings", path: "/account" as const },
 ];
 
+/**
+ * Navigatiebalk onderaan het scherm met snelkoppelingen naar alle hoofdschermen van de applicatie
+ * (Home, Scannen, Zoeken, Collectie, Vrienden en Settings).
+ * Markeert het actieve tabblad en past zijn breedte en kleuren aan op de huidige instellingen.
+ *
+ * @param {ShortCutsProps} props - De component-props.
+ * @param {string} props.activeScreen - De ID van het huidige actieve scherm.
+ * @returns {React.JSX.Element} Een horizontale balk met klikbare navigatie-items.
+ */
 export default function ShortCuts({ activeScreen }: ShortCutsProps) {
 	const { theme, screenWidth } = useSettings();
 

@@ -3,13 +3,30 @@ import { router } from "expo-router";
 import { useSettings } from "@/context/SettingsContext";
 import { getAvatarSource } from "@/constants/avatars";
 
+/** De props voor de `ProfielInfo`-component. */
 interface ProfielInfoProps {
+	/** De weergegeven gebruikersnaam (standaard `"Gebruikersnaam"`). */
 	userName?: string;
+	/** De weergegeven gebruikers-ID of subtekst (standaard `"User_Id"`). */
 	userId?: string;
+	/** Optionele avatar-ID; valt terug op de eigen avatar uit `SettingsContext` als deze ontbreekt. */
 	avatarId?: string;
+	/** Optionele klik-handler; navigeert standaard naar `/friendProfiel` als deze niet is opgegeven. */
 	onPress?: () => void;
 }
 
+/**
+ * Klikbare profielkaart met avatar, gebruikersnaam en gebruikers-ID.
+ * Gebruikt de opgegeven `avatarId` (bijvoorbeeld bij het tonen van een vriend) of anders de eigen avatar uit de instellingen,
+ * en voert bij indrukken een aangepaste `onPress`-actie uit of navigeert naar `/friendProfiel`.
+ *
+ * @param {ProfielInfoProps} props - De component-props.
+ * @param {string} [props.userName="Gebruikersnaam"] - De naam van de gebruiker.
+ * @param {string} [props.userId="User_Id"] - De ID van de gebruiker.
+ * @param {string} [props.avatarId] - Optionele specifieke avatar-ID.
+ * @param {() => void} [props.onPress] - Optionele callback bij het indrukken van de profielkaart.
+ * @returns {React.JSX.Element} Een klikbare rij met profielfoto, naam en ID.
+ */
 export default function ProfielInfo({
 	userName = "Gebruikersnaam",
 	userId = "User_Id",

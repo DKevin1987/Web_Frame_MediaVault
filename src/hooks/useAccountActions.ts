@@ -6,6 +6,20 @@ import { getErrorMessage } from "@/utils/error";
 import { useCallback, useState } from "react";
 import { Alert } from "react-native";
 
+
+/**
+ * Custom React hook die alle account-gerelateerde gebruikersacties en bevestigingsdialogen beheert.
+ * Biedt functies voor het exporteren van de boekencollectie naar PDF, het aanvragen van een wachtwoordherstel-e-mail,
+ * uitloggen en het definitief verwijderen van het gebruikersaccount, en houdt ondertussen een gezamenlijke laadstatus (`busy`) bij.
+ *
+ * @returns {{
+ *   busy: boolean;
+ *   handleExport: () => Promise<void>;
+ *   handleChangePassword: () => void;
+ *   handleLogout: () => void;
+ *   handleDeleteAccount: () => void;
+ * }} Een object met de laadstatus (`busy`) en de handlerfuncties `handleExport`, `handleChangePassword`, `handleLogout` en `handleDeleteAccount`.
+ */
 export function useAccountActions() {
 	const { user, session, signOut } = useAuth();
 	const { books, clearLibraryData  } = useLibrary();
@@ -112,7 +126,7 @@ export function useAccountActions() {
 		handleDeleteAccount,
 	};
 }
+
 function clearLibraryData() {
 	throw new Error("Function not implemented.");
 }
-

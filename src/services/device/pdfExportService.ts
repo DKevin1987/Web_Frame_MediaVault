@@ -2,6 +2,11 @@ import * as Print from "expo-print";
 import { escapeHtml, formatBookForHtml } from "@/utils/format";
 import type { Book } from "@/types/book";
 
+
+/**
+ * De CSS-stijlen die worden ingesloten in de gegenereerde HTML-documenten voor PDF-exports
+ * (zowel voor de lijstweergave van de volledige collectie als voor de detailpagina van één boek).
+ */
 const PDF_STYLES = `
 	body { font-family: Helvetica, Arial, sans-serif; padding: 28px; color: #1a1a1a; line-height: 1.5; }
 	h1 { font-size: 22px; margin-bottom: 4px; }
@@ -22,6 +27,14 @@ const PDF_STYLES = `
 	.desc { font-size: 14px; color: #333; white-space: pre-line; }
 `;
 
+
+/**
+ * Omwikkelt de opgegeven HTML-inhoud met een volledig HTML5-document,
+ * inclusief UTF-8 tekencodering en de ingebedde `PDF_STYLES`.
+ *
+ * @param {string} bodyContent - De HTML-markup die binnen de `<body>`-tag geplaatst moet worden.
+ * @returns {string} Een complete, geldige HTML-string klaar voor PDF-conversie.
+ */
 function wrapHtmlDocument(bodyContent: string): string {
 	return `
 		<html>
@@ -34,7 +47,18 @@ function wrapHtmlDocument(bodyContent: string): string {
 	`;
 }
 
+
 // 1. Exporteer een volledige lijst boeken als PDF (voor Account -> Exporteren)
+/**
+ * Genereert een overzichtstabel van een lijst boeken in HTML-formaat
+ * en opent het standaard afdruk- of PDF-exportvenster van het apparaat.
+ *
+ * @param {Book[]} books - De lijst met boeken die geëxporteerd moet worden.
+ * @param {string} [title="MediaVault Boekencollectie"] - De hoofdtitel bovenaan het PDF-document.
+ * @returns {Promise<void>} Een promise die wordt afgerond zodra het afdruk- of exportdialoogvenster is afgehandeld.
+ * @throws {Error} Gooit een fout vanuit `expo-print` als het genereren van de PDF of openen van het afdrukvenster mislukt.
+ */
+
 export async function exportBooksToPdf(
 	books: Book[],
 	title = "MediaVault Boekencollectie"
@@ -71,7 +95,16 @@ export async function exportBooksToPdf(
 	await Print.printAsync({ html });
 }
 
+
 // 2. Druk één specifiek boek af als PDF (voor Boekdetail -> Afdrukken)
+/**
+ * Genereert een uitgebreid detailoverzicht van één specifiek boek (inclusief metadata en beschrijving)
+ * en opent het standaard afdruk- of PDF-exportvenster van het apparaat.
+ *
+ * @param {Book} rawBook - Het boekobject waarvan een PDF-overzicht gemaakt moet worden.
+ * @returns {Promise<void>} Een promise die wordt afgerond zodra het afdruk- of exportdialoogvenster is afgehandeld.
+ * @throws {Error} Gooit een fout vanuit `expo-print` als het genereren van de PDF of openen van het afdrukvenster mislukt.
+ */
 export async function exportSingleBookToPdf(rawBook: Book): Promise<void> {
 	const book = formatBookForHtml(rawBook);
 

@@ -5,6 +5,13 @@ import { useSettings } from "@/context/SettingsContext";
 import { useAuth } from "@/context/AuthContext";
 import { shareWishlistLink } from "@/utils/share";
 
+/**
+ * Overzichtscomponent op het startscherm met snelle actieknoppen voor veelgebruikte functies:
+ * barcodes scannen, boeken zoeken, handmatig toevoegen, en (afhankelijk van de privacy-instellingen)
+ * de verlanglijst delen of een vriend toevoegen.
+ *
+ * @returns {React.JSX.Element} Een sectie met snelkoppelingsknoppen afgestemd op de actieve instellingen.
+ */
 export default function FastAction() {
 	const router = useRouter();
 	const { theme, settings } = useSettings();

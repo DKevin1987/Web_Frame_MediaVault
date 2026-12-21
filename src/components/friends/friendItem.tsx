@@ -4,11 +4,23 @@ import { useSettings } from "@/context/SettingsContext";
 import type Friend from "@/types/friend";
 import { getAvatarSource } from "@/constants/avatars";
 
+/** De props voor de `FriendItem`-component. */
 interface FriendItemProps {
+	/** Het vriendobject waarvan de avatar en gebruikersnaam worden getoond. */
 	friend: Friend;
+	/** Optionele klik-handler; navigeert standaard naar `/friendProfiel` met het vriend-ID als deze ontbreekt. */
 	onPress?: () => void;
 }
 
+/**
+ * Lijstitemcomponent die een bevriende gebruiker weergeeft met avatar (met `"avatar_01"` als terugvalwaarde) en gebruikersnaam.
+ * Voert bij indrukken een aangepaste `onPress`-actie uit of navigeert naar het profielscherm van de vriend (`/friendProfiel`).
+ *
+ * @param {FriendItemProps} props - De component-props.
+ * @param {Friend} props.friend - De gegevens van de vriend.
+ * @param {() => void} [props.onPress] - Optionele callback bij het indrukken van het lijstitem.
+ * @returns {React.JSX.Element} Een klikbare rij met profielfoto en gebruikersnaam.
+ */
 export default function FriendItem({ friend, onPress }: FriendItemProps) {
 	const { theme } = useSettings();
 

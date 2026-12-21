@@ -1,6 +1,13 @@
 import { Book, FormattedBookHtml, IndustryIdentifier } from "@/types/book";
 
 
+/**
+ * Haalt het ISBN-nummer uit een lijst met boek-identificaties.
+ * Geeft voorrang aan een ISBN-13 en valt terug op een ISBN-10 als die ontbreekt.
+ *
+ * @param {IndustryIdentifier[]} [identifiers] - De optionele lijst met identificatienummers van het boek.
+ * @returns {string | undefined} Het gevonden ISBN-nummer, of `undefined` als er geen geldig ISBN is gevonden.
+ */
 export function extractIsbn(identifiers?: IndustryIdentifier[]): string | undefined {
 	if (!identifiers) return undefined;
 
@@ -10,11 +17,26 @@ export function extractIsbn(identifiers?: IndustryIdentifier[]): string | undefi
 	);
 }
 
+
+/**
+ * Formatteert de URL van een boekomslag door onveilige 'http://'-links om te zetten naar 'https://'.
+ *
+ * @param {string | null} [url] - De oorspronkelijke afbeeldings-URL van de boekomslag.
+ * @returns {string | undefined} De beveiligde HTTPS-URL, of `undefined` als er geen URL is opgegeven.
+ */
 export function formatCoverUrl(url?: string | null): string | undefined {
 	if (!url) return undefined;
 	return url.replace("http://", "https://");
 }
 
+
+/**
+ * Zet speciale HTML-tekens (&, <, >, ") om naar veilige HTML-entiteiten.
+ * Voorkomt dat tekstvelden (zoals boektitels) de opmaak van gegenereerde HTML of PDF's breken.
+ *
+ * @param {string} text - De ruwe tekst die veilig gemaakt moet worden voor HTML.
+ * @returns {string} De tekst waarin speciale tekens zijn vervangen door HTML-entiteiten.
+ */
 export function escapeHtml(text: string): string {
 	return text
 		// Vervangt &, <, > en " door entiteiten, zodat een boektitel 
@@ -25,6 +47,14 @@ export function escapeHtml(text: string): string {
 		.replace(/"/g, "&quot;");
 }
 
+
+/**
+ * Zet alle eigenschappen van een boekobject om naar veilige, geformatteerde tekst voor gebruik in HTML (bijv. voor PDF-export).
+ * Vult ontbrekende gegevens automatisch aan met standaardwaarden zoals "Onbekend" of "-".
+ *
+ * @param {Book} book - Het boekobject waarvan de gegevens geformatteerd moeten worden.
+ * @returns {FormattedBookHtml} Een nieuw object met HTML-veilige strings voor alle boekvelden.
+ */
 export function formatBookForHtml(book: Book): FormattedBookHtml {
 	const rawAuthors = book.authors.length > 0 ? book.authors.join(", ") : "Onbekend";
 	const rawCategories =

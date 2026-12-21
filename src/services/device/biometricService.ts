@@ -1,5 +1,16 @@
 import * as LocalAuthentication from "expo-local-authentication";
 
+
+/**
+ * Voert biometrische verificatie uit (zoals vingerafdruk- of gezichtsherkenning) om de app te ontgrendelen.
+ * Controleert vooraf of het apparaat geschikte hardware heeft en of er biometrische gegevens zijn geregistreerd,
+ * en start daarna de systeem-authenticatieprompt.
+ *
+ * @returns {Promise<{
+ * 	success: boolean;
+ * 	error?: string;
+ * }>} Een promise met een object dat aangeeft of de verificatie is geslaagd (`success`), met bij falen een Nederlandse foutmelding (`error`).
+ */
 export async function authenticateWithBiometrics(): Promise<{
 	success: boolean;
 	error?: string;

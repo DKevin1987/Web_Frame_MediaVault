@@ -2,7 +2,7 @@ import { ERROR_MESSAGES } from "@/constants/error-constants";
 import { useAuth } from "@/context/AuthContext";
 import { useSettings } from "@/context/SettingsContext";
 import { clearLocalUserData, createBook, deleteBook, getAllBooks, getBookById, initDatabase, updateBookStatus } from "@/database/sqlite";
-import { syncBooksWithSupabase } from "@/services/supabase/syncBooks";
+import { getLastSyncKey, syncBooksWithSupabase } from "@/services/supabase/syncBooks";
 import type { Book, BookStatus } from "@/types/book";
 import { getErrorMessage } from "@/utils/error";
 import AsyncStorage from "@react-native-async-storage/async-storage";
@@ -11,8 +11,10 @@ import { useRouter } from "expo-router";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Alert } from "react-native";
 
+/** Invoertype voor een nieuw boek zonder de automatisch gegenereerde systeemvelden. */
 type NewBookInput = Omit<Book, "id" | "userId" | "updatedAt" | "synced">;
 
+/** De vorm van de waarde die via de `LibraryContext` beschikbaar wordt gesteld aan onderliggende componenten. */
 interface LibraryContextType {
 	books: Book[];
 	recentBooks: Book[];
@@ -38,6 +40,15 @@ interface LibraryContextType {
 
 const LibraryContext = createContext<LibraryContextType | undefined>(undefined);
 
+/**
+ * React Context Provider die de volledige boekencollectie van de ingelogde gebruiker beheert.
+ * Initialiseert de lokale SQLite-database, verzorgt automatische en handmatige synchronisatie met Supabase
+ * (inclusief netwerkherstel) en biedt CRUD-acties met optimistische UI-updates en foutafhandeling.
+ *
+ * @param {{ children: ReactNode }} props - De component-props met de onderliggende React-elementen.
+ * @param {ReactNode} props.children - De child-componenten die toegang krijgen tot de bibliotheekcontext.
+ * @returns {React.JSX.Element} De `LibraryContext.Provider` met de boekencollectie, tellingen, laadstatussen en beheerfuncties.
+ */
 export function LibraryProvider({ children }: { children: ReactNode }) {
 	const router = useRouter();
 	const { session, loading: authLoading } = useAuth();
@@ -54,10 +65,15 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
 	const syncingRef = useRef<boolean>(false);
 	const wasConnectedRef = useRef<boolean | null>(null);
 
+	/**
+	 * Wist alle lokale boeken en synchronisatiegegevens van de huidige gebruiker uit SQLite en AsyncStorage.
+	 *
+	 * @returns {Promise<void>} Een promise die wordt afgerond zodra alle lokale gegevens zijn gewist.
+	 */
 	const clearLibraryData = useCallback(async () => {
 		if (userId) {
 			await clearLocalUserData(userId);
-			await AsyncStorage.removeItem(`@last_sync_books_${userId}`);
+			await AsyncStorage.removeItem(getLastSyncKey(userId));
 		}
 		setBooks([]);
 		setSyncError(null);
@@ -81,6 +97,11 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
 	}, []);
 
 	// 2. Haal alle actieve boeken uit lokale SQLite
+	/**
+	 * Haalt alle actieve boeken van de ingelogde gebruiker opnieuw op uit de lokale SQLite-database.
+	 *
+	 * @returns {Promise<void>} Een promise die wordt afgerond zodra de boekenlijst is ververst.
+	 */
 	const refreshBooks = useCallback(async () => {
 		if (!dbReady || !userId) {
 			setBooks([]);
@@ -100,6 +121,12 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
 	}, [dbReady, userId]);
 
 	// 3. Synchroniseer met Supabase en toon eventuele fouten
+	/**
+	 * Voert handmatig een tweerichtingssynchronisatie (push & pull) uit tussen SQLite en Supabase.
+	 * Toont een melding bij synchronisatiefouten.
+	 *
+	 * @returns {Promise<void>} Een promise die wordt afgerond zodra de synchronisatie is voltooid.
+	 */
 	const syncNow = useCallback(async () => {
 		if (!dbReady || !userId || syncingRef.current) return;
 
@@ -151,6 +178,13 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
 	}, [dbReady, userId, syncNow]);
 
 	// 6. Eén specifiek boek ophalen uit SQLite (veilig met try/catch)
+	/**
+	 * Haalt één specifiek boek op uit de lokale SQLite-database op basis van het ID.
+	 * Toont bij een fout een melding en geeft in dat geval `null` terug.
+	 *
+	 * @param {string} bookId - De unieke ID van het op te halen boek.
+	 * @returns {Promise<Book | null>} Een promise met het gevonden boek, of `null` als het niet bestaat of bij een fout.
+	 */
 	const fetchBookById = useCallback(async (bookId: string): Promise<Book | null> => {
 		try {
 			return await getBookById(bookId);
@@ -161,6 +195,13 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
 	}, []);
 
 	// 7A. Nieuw boek toevoegen aan SQLite, context direct bijwerken en sync starten
+	/**
+	 * Voegt een nieuw boek toe aan de lokale SQLite-database, werkt de lijst direct bij en start een synchronisatie.
+	 *
+	 * @param {NewBookInput} bookInput - De boekgegevens zonder automatisch gegenereerde systeemvelden.
+	 * @returns {Promise<Book>} Een promise met het nieuw aangemaakte boek.
+	 * @throws {Error} Gooit `ERROR_MESSAGES.AUTH.NOT_LOGGED_IN`, `ERROR_MESSAGES.BOOK.ALREADY_EXISTS` of `ERROR_MESSAGES.BOOK.SAVE_FAILED`.
+	 */
 	const addBook = useCallback(
 		async (bookInput: NewBookInput): Promise<Book> => {
 			if (!userId) {
@@ -176,6 +217,11 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
 	);
 
 	// 7B. Boek van een vriend met bevestiging op eigen verlanglijst zetten
+	/**
+	 * Toont een bevestigingsdialoog om een boek (bijv. uit de collectie van een vriend) toe te voegen aan de eigen verlanglijst.
+	 *
+	 * @param {Book} book - Het boek dat op de eigen verlanglijst gezet moet worden.
+	 */
 	const promptAddBookToWishlist = useCallback(
 		(book: Book) => {
 			if (!userId) return;
@@ -213,6 +259,14 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
 	);
 
 	// 7C. Status wijzigen met optimistische update + rollback bij fout
+	/**
+	 * Wijzigt de lees- of bezitsstatus van een boek met een optimistische UI-update en start een synchronisatie.
+	 * Zet de status terug en toont een melding als opslaan mislukt.
+	 *
+	 * @param {string} bookId - De unieke ID van het boek waarvan de status wijzigt.
+	 * @param {BookStatus} newStatus - De nieuwe status van het boek.
+	 * @returns {Promise<void>} Een promise die wordt afgerond zodra de wijziging is verwerkt.
+	 */
 	const changeBookStatus = useCallback(
 		async (bookId: string, newStatus: BookStatus) => {
 			const previousBooks = books;
@@ -231,6 +285,13 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
 	);
 
 	// 7D. Boek verwijderen met optimistische update + rollback bij fout
+	/**
+	 * Verwijdert een boek (soft-delete) met een optimistische UI-update en start een synchronisatie.
+	 * Zet het boek terug en toont een melding als verwijderen mislukt.
+	 *
+	 * @param {string} bookId - De unieke ID van het te verwijderen boek.
+	 * @returns {Promise<void>} Een promise die wordt afgerond zodra het boek is verwijderd.
+	 */
 	const removeBook = useCallback(
 		async (bookId: string) => {
 			const previousBooks = books;
@@ -249,6 +310,11 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
 	);
 
 	// 7E. Bevestigingsdialoog + verwijderen + terug navigeren
+	/**
+	 * Toont een bevestigingsdialoog, verwijdert het boek bij bevestiging en navigeert terug naar het vorige scherm.
+	 *
+	 * @param {Book} book - Het boek dat verwijderd moet worden.
+	 */
 	const confirmAndRemoveBook = useCallback(
 		(book: Book) => {
 			Alert.alert("Boek verwijderen", `Weet je zeker dat je "${book.title}" uit je collectie wilt verwijderen?`, [
@@ -320,6 +386,13 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
 	return <LibraryContext.Provider value={value}>{children}</LibraryContext.Provider>;
 }
 
+/**
+ * Custom React hook om toegang te krijgen tot de `LibraryContext` (boekencollectie, tellingen, synchronisatie en beheerfuncties).
+ * Gooit een foutmelding als deze hook buiten een `LibraryProvider` wordt aangeroepen.
+ *
+ * @returns {LibraryContextType} De contextwaarde met alle boeken, afgeleide tellingen, laadstatussen en CRUD-acties.
+ * @throws {Error} Gooit een foutmelding (`"useLibrary moet binnen een LibraryProvider worden gebruikt."`) als de hook buiten een `LibraryProvider` wordt gebruikt.
+ */
 export function useLibrary() {
 	const context = useContext(LibraryContext);
 	if (!context) {

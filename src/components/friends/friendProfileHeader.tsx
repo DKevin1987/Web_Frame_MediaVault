@@ -3,10 +3,20 @@ import { useSettings } from "@/context/SettingsContext";
 import { getAvatarSource } from "@/constants/avatars";
 import type Friend from "@/types/friend";
 
+/** De props voor de `FriendProfileHeader`-component. */
 interface FriendProfileHeaderProps {
+	/** Het vriendobject waarvan de avatar, gebruikersnaam en gebruikers-ID worden weergegeven. */
 	friend: Friend;
 }
 
+/**
+ * Kopcomponent voor het profielscherm van een vriend die de avatar (met `"avatar_01"` als terugvalwaarde),
+ * gebruikersnaam en unieke gebruikers-ID naast elkaar toont.
+ *
+ * @param {FriendProfileHeaderProps} props - De component-props.
+ * @param {Friend} props.friend - De gegevens van de bevriende gebruiker.
+ * @returns {React.JSX.Element} Een profielkop met avatar, naam en ID van de vriend.
+ */
 export default function FriendProfileHeader({ friend }: FriendProfileHeaderProps) {
 	const { theme } = useSettings();
 

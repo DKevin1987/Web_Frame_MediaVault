@@ -3,13 +3,29 @@ import { useSettings } from "@/context/SettingsContext";
 import { BookStatus } from "@/types/book";
 
 
+/** De props voor de `BookBadge`-component. */
 interface BookBadgeProps {
+	/** De momenteel geselecteerde boekstatus (standaard `"In bezit"`). */
 	selectedStatus?: BookStatus;
+	/**
+	 * Optionele callback die wordt aangeroepen wanneer de gebruiker een andere status kiest.
+	 *
+	 * @param {BookStatus} status - De nieuw gekozen boekstatus (`"In bezit"`, `"Gelezen"` of `"Verlanglijst"`).
+	 */
 	onSelectStatus?: (status: BookStatus) => void;
 }
 
 const STATUS_OPTIONS: BookStatus[] = ["In bezit", "Gelezen", "Verlanglijst"];
 
+/**
+ * Statuskiezercomponent met drie pill-knoppen (`"In bezit"`, `"Gelezen"` en `"Verlanglijst"`).
+ * Markeert de actieve status visueel en past de kleuren aan op het actieve kleurthema uit `SettingsContext`.
+ *
+ * @param {BookBadgeProps} props - De component-props.
+ * @param {BookStatus} [props.selectedStatus="In bezit"] - De geselecteerde boekstatus.
+ * @param {(status: BookStatus) => void} [props.onSelectStatus] - Optionele handler bij het wijzigen van de status.
+ * @returns {React.JSX.Element} Een horizontale rij met statusbadges.
+ */
 export default function BookBadge({
 	selectedStatus = "In bezit",
 	onSelectStatus,

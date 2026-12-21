@@ -1,3 +1,8 @@
+/**
+ * Vertegenwoordigt een geregistreerde gebruiker binnen de applicatie,
+ * inclusief basisgegevens, gekozen avatar en privacy-instellingen voor het profiel.
+ *
+ */
 export default interface User {
 	id: string; 				// Aangepast van number naar string (Supabase Auth UUID)
 	userName: string;

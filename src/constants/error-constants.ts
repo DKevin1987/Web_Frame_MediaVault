@@ -1,3 +1,11 @@
+
+/**
+ * Gecentraliseerde verzameling van alle Nederlandstalige foutmeldingen in de applicatie,
+ * gegroepeerd per domein (`BOOK`, `DATABASE`, `AUTH`, `GENERAL`, `SEARCH` en `FRIENDS`).
+ * Bevat zowel vaste meldingen als hulpfuncties voor dynamische foutberichten (zoals API-statuscodes en wachtwoordlengtes).
+ *
+ * @type {{ readonly BOOK: { readonly ALREADY_EXISTS: "Dit boek staat al in je collectie."; readonly SAVE_FAILED: "Kon het boek niet opslaan in je collectie."; readonly TITLE_REQUIRED: "Vul minstens de titel van het boek in."; ... 5 more ...; readonly DELETE_FAILED: "Kon boek niet verwijderen."; }; ... 4 more ...; readonly FR...}
+ */
 export const ERROR_MESSAGES = {
 	BOOK: {
 		ALREADY_EXISTS: "Dit boek staat al in je collectie.",

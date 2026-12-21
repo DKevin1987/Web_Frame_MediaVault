@@ -7,6 +7,17 @@ import type { GoogleBookVolume } from "@/types/GoogleBooksResponse";
 import { getErrorMessage } from "@/utils/error";
 import { useCallback, useState } from "react";
 
+
+/**
+ * Custom React hook die het toevoegen van een Google Books-volume aan de persoonlijke collectie beheert.
+ * Controleert of de gebruiker is ingelogd, slaat het boek lokaal op, ververst de bibliotheek,
+ * start een cloud-synchronisatie en houdt de laadstatus (`isAdding`) bij.
+ *
+ * @returns {{
+ *   addToCollection: (selectedBook: GoogleBookVolume, status: BookStatus) => Promise<{ success: boolean; message: string }>;
+ *   isAdding: boolean;
+ * }} Een object met de asynchrone functie `addToCollection` (die een resultaat met `success` en `message` teruggeeft) en de laadstatus `isAdding`.
+ */
 export function useAddToCollection() {
 	const { session } = useAuth();
 	const { refreshBooks, syncNow } = useLibrary();

@@ -7,6 +7,7 @@ import React, { createContext, useContext, useRef, useState } from "react";
 
 export type { SearchField };
 
+/** De vorm van de waarde die via de `BookSearchContext` beschikbaar wordt gesteld aan onderliggende componenten. */
 interface BookSearchContextType {
 	books: GoogleBookVolume[];
 	totalItems: number;
@@ -23,6 +24,16 @@ interface BookSearchContextType {
 
 const BookSearchContext = createContext<BookSearchContextType | undefined>(undefined);
 
+
+/**
+ * React Context Provider die de zoekfunctionaliteit via de Google Books API beheert.
+ * Verwerkt nieuwe zoekopdrachten, ondersteunt oneindig scrollen (paginering via `loadMoreBooks`),
+ * houdt laad- en foutstatussen bij en navigeert automatisch naar de detail- of resultatenpagina.
+ *
+ * @param {{ children: React.ReactNode }} props - De component-props met de onderliggende React-elementen.
+ * @param {React.ReactNode} props.children - De child-componenten die toegang krijgen tot de zoekcontext.
+ * @returns {React.JSX.Element} De `BookSearchContext.Provider` met zoekresultaten, laadstatussen en zoekfuncties.
+ */
 export function BookSearchProvider({ children }: { children: React.ReactNode }) {
 	const router = useRouter();
 	const [books, setBooks] = useState<GoogleBookVolume[]>([]);
@@ -39,6 +50,14 @@ export function BookSearchProvider({ children }: { children: React.ReactNode }) 
 	const isFetchingMore = useRef<boolean>(false);
 
 	// Eerste zoekopdracht (startIndex = 0)
+	/**
+	 * Voert een nieuwe zoekopdracht uit via de Google Books API, reset de paginering
+	 * en navigeert automatisch naar `/searchDetail` (bij 1 resultaat) of `/searchList` (bij meerdere resultaten).
+	 *
+	 * @param {string} query - De zoekterm waarop gezocht moet worden.
+	 * @param {SearchField} [field="all"] - Het optionele zoekveld (bijv. titel, auteur of ISBN).
+	 * @returns {Promise<void>} Een promise die wordt afgerond zodra de zoekopdracht en eventuele navigatie zijn verwerkt.
+	 */
 	const searchBooks = async (rawQuery: string, field: SearchField = "all") => {
 		const cleaned = rawQuery.trim();
 		if (!cleaned) return;
@@ -80,6 +99,12 @@ export function BookSearchProvider({ children }: { children: React.ReactNode }) 
 	};
 
 	// Volgende reeks boeken ophalen bij naar beneden scrollen
+	/**
+	 * Haalt de volgende pagina met zoekresultaten op voor de laatst uitgevoerde zoekopdracht
+	 * en voegt unieke boeken toe aan de bestaande lijst (voor oneindig scrollen).
+	 *
+	 * @returns {Promise<void>} Een promise die wordt afgerond zodra de extra resultaten zijn geladen.
+	 */
 	const loadMoreBooks = async () => {
 		if (loading || isFetchingMore.current || !hasMore || !lastQuery) return;
 
@@ -118,6 +143,11 @@ export function BookSearchProvider({ children }: { children: React.ReactNode }) 
 		}
 	};
 
+	/**
+	 * Stelt een specifiek boek in als actief geselecteerd boek en navigeert naar de detailpagina (`/searchDetail`).
+	 *
+	 * @param {GoogleBookVolume} book - Het gekozen Google Books-volume om te bekijken.
+	 */
 	const selectBook = (book: GoogleBookVolume) => {
 		setSelectedBook(book);
 		router.push("/searchDetail");
@@ -144,6 +174,14 @@ export function BookSearchProvider({ children }: { children: React.ReactNode }) 
 	);
 }
 
+
+/**
+ * Custom React hook om toegang te krijgen tot de `BookSearchContext` (zoekresultaten en zoekacties).
+ * Gooit een foutmelding als deze hook buiten een `BookSearchProvider` wordt aangeroepen.
+ *
+ * @returns {BookSearchContextType} De contextwaarde met gevonden boeken, laadstatussen en zoekfuncties.
+ * @throws {Error} Gooit `ERROR_MESSAGES.SEARCH.CONTEXT_MISSING` als de hook buiten een `BookSearchProvider` wordt gebruikt.
+ */
 export function useBookSearch() {
 	const context = useContext(BookSearchContext);
 	if (!context) {

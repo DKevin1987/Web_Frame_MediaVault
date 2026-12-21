@@ -1,21 +1,33 @@
 import { Share } from "react-native";
 import type { Book } from "@/types/book";
 
+/** Het URL-schema dat gebruikt wordt voor deep links binnen de MediaVault-app. */
 export const APP_SCHEME = "mediavault";
 
+/**
+ * Het resultaat van het uitlezen van een gedeelde link of gescande code.
+ * Geeft aan of het een geldige verlanglijst-link betreft of een onbekende invoer.
+ */
 export type ParsedDeepLink =
 	| { type: "wishlist"; userId: string }
 	| { type: "unknown"; raw: string };
 
 /**
- * 1. Bouw de exacte deep link URL voor een verlanglijst
+ * 1. Bouw de exacte deep link URL voor een verlanglijst.
+ *
+ * @param {string} userId - De unieke gebruikers-ID van de eigenaar van de verlanglijst.
+ * @returns {string} De volledige deep link URL (bijv. "mediavault://wishlist/123").
  */
 export function buildWishlistShareUrl(userId: string): string {
 	return `${APP_SCHEME}://wishlist/${userId}`;
 }
 
 /**
- * 2. Deel de link naar je verlanglijst via het standaard deelmenu
+ * 2. Deel de link naar je verlanglijst via het standaard deelmenu van het apparaat.
+ *
+ * @param {string} userId - De unieke gebruikers-ID waarvan de verlanglijst gedeeld wordt.
+ * @returns {Promise<void>} Een promise die wordt afgerond zodra het deelmenu is geopend of gesloten.
+ * @throws {Error} Gooit een fout vanuit React Native's `Share`-API als het openen van het deelmenu mislukt.
  */
 export async function shareWishlistLink(userId: string): Promise<void> {
 	const url = buildWishlistShareUrl(userId);
@@ -26,7 +38,11 @@ export async function shareWishlistLink(userId: string): Promise<void> {
 }
 
 /**
- * 3. Deel een specifiek boek vanuit BookActions
+ * 3. Deel de gegevens van een specifiek boek (titel, auteurs, ISBN en status) vanuit BookActions.
+ *
+ * @param {Book} book - Het boekobject met de details die gedeeld moeten worden.
+ * @returns {Promise<void>} Een promise die wordt afgerond zodra het deelmenu is afgehandeld.
+ * @throws {Error} Gooit een fout vanuit React Native's `Share`-API als het openen van het deelmenu mislukt.
  */
 export async function shareBook(book: Book): Promise<void> {
 	const authorsText =
@@ -39,8 +55,11 @@ export async function shareBook(book: Book): Promise<void> {
 }
 
 /**
- * 4. Lees een ontvangen deep link of gescande code uit
- * Ondersteunt o.a. "mediavault://wishlist/<userId>", "/wishlist/<userId>" of een losse UUID
+ * 4. Lees een ontvangen deep link of gescande code uit en herleid hieruit de gebruikers-ID.
+ * Ondersteunt volledige links ("mediavault://wishlist/<userId>"), paden ("/wishlist/<userId>") of losse UUID's.
+ *
+ * @param {string} rawInput - De ruwe tekstinvoer vanuit een link of klembord.
+ * @returns {ParsedDeepLink} Een object met het herkende type ('wishlist' met userId, of 'unknown' met de opgeschoonde invoer).
  */
 export function parseSharedLink(rawInput: string): ParsedDeepLink {
 	const cleaned = rawInput.trim();

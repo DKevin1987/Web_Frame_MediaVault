@@ -1,10 +1,21 @@
 import { View, Text, StyleSheet } from "react-native";
 import { useSettings } from "@/context/SettingsContext";
 
+/** De props voor de `BookDescription`-component. */
 interface BookDescriptionProps {
+	/** De ruwe boekbeschrijving (mag HTML-tags bevatten; valt terug op een standaardmelding als deze ontbreekt). */
 	description?: string;
 }
 
+/**
+ * Detailsectiecomponent die de samenvatting of beschrijving van een boek weergeeft.
+ * Verwijdert eventuele HTML-tags (zoals `<p>` en `<br>`) en overtollige witruimte uit de tekst
+ * en toont een standaardmelding wanneer er geen beschrijving beschikbaar is.
+ *
+ * @param {BookDescriptionProps} props - De component-props.
+ * @param {string} [props.description] - De ruwe beschrijvingstekst van het boek.
+ * @returns {React.JSX.Element} Een sectie met de kop "Beschrijving" en de opgeschoonde tekst.
+ */
 export default function BookDescription({ description }: BookDescriptionProps) {
 	const { theme } = useSettings();
 

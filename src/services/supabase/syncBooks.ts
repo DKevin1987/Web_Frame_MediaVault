@@ -5,14 +5,35 @@ import { getErrorMessage } from "@/utils/error";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { canSyncOnCurrentNetwork } from "../device/mobileDataService";
 
-const getLastSyncKey = (userId: string) => `@last_sync_books_${userId}`;
+/**
+ * Genereert de unieke AsyncStorage-sleutel om het tijdstip van de laatste synchronisatie per gebruiker op te slaan.
+ *
+ * @param {string} userId - De unieke ID van de gebruiker.
+ * @returns {string} De geformatteerde opslagsleutel (bijv. `@last_sync_books_123`).
+ */
+export const getLastSyncKey = (userId: string) => `@last_sync_books_${userId}`;
 
+
+/**
+ * De mogelijke uitkomsten van een synchronisatiepoging tussen de lokale database en Supabase
+ * (offline, mobiele data uitgeschakeld, succesvol gesynchroniseerd of een foutmelding).
+ */
 export type SyncResult =
 	| { status: "offline" }
 	| { status: "mobile_data_disabled" }
 	| { status: "synced" }
 	| { status: "error"; message: string };
 
+	
+/**
+ * Voert een tweerichtingssynchronisatie (delta-sync) uit tussen de lokale SQLite-database en Supabase voor een specifieke gebruiker.
+ * Controleert eerst de netwerkstatus, stuurt daarna lokale ongesynchroniseerde wijzigingen naar de cloud (push)
+ * en haalt vervolgens nieuwere wijzigingen uit Supabase op (pull).
+ *
+ * @param {string} userId - De unieke ID van de gebruiker waarvan de boeken gesynchroniseerd worden.
+ * @param {boolean} [useMobileData=true] - Geeft aan of synchronisatie via mobiele data is toegestaan (standaard `true`).
+ * @returns {Promise<SyncResult>} Een promise met de status van de synchronisatie en eventuele foutmelding.
+ */
 export async function syncBooksWithSupabase(userId: string, useMobileData: boolean = true): Promise<SyncResult> {
 	const networkCheck = await canSyncOnCurrentNetwork(useMobileData);
 	if (!networkCheck.allowed) {

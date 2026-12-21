@@ -2,7 +2,9 @@ import { Text, StyleSheet } from "react-native";
 import { StatusBar } from "expo-status-bar";
 import { useSettings } from "@/context/SettingsContext";
 
+/** De props voor de `ScreenTitle`-component. */
 interface ScreenTitleProps {
+	/** De ID van het actieve scherm (`"home"`, `"scan"`, `"search"`, `"collectie"`, `"vrienden"` of `"account"`) waarmee de bijbehorende paginatitel wordt bepaald. */
 	activeScreen: string;
 }
 
@@ -15,6 +17,14 @@ const TABS = [
 	{ id: "account", label: "Account" },
 ];
 
+/**
+ * Paginakopcomponent die de schermtitel weergeeft op basis van het actieve tabblad (met `"MediaVault"` als terugvalwaarde)
+ * en de `StatusBar` automatisch afstemt op de donkere of lichte modus.
+ *
+ * @param {ScreenTitleProps} props - De component-props.
+ * @param {string} props.activeScreen - De ID van het actieve scherm.
+ * @returns {React.JSX.Element} De gestileerde paginatitel inclusief de statusbalkconfiguratie.
+ */
 export default function ScreenTitle({ activeScreen }: ScreenTitleProps) {
 	const { isDarkMode, theme, screenWidth } = useSettings();
 

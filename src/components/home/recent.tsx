@@ -4,10 +4,20 @@ import { useSettings } from "@/context/SettingsContext";
 import { Book } from "@/types/book";
 import { formatCoverUrl } from "@/utils/format";
 
+/** De props voor de `Recent`-component. */
 interface RecentProps {
+	/** De lijst met recent toegevoegde boeken (maximaal de eerste 3 worden getoond, standaard `[]`). */
 	books?: Book[];
 }
 
+/**
+ * Overzichtscomponent op het startscherm die altijd drie boekomslagvakjes toont voor recent toegevoegde boeken.
+ * Vult ontbrekende posities aan met lege placeholders en navigeert bij klikken op een boek naar de bijbehorende detailpagina (`/collectie/[id]`).
+ *
+ * @param {RecentProps} props - De component-props.
+ * @param {Book[]} [props.books=[]] - De lijst met recent toegevoegde boeken.
+ * @returns {React.JSX.Element} Een sectie met drie klikbare boekomslagvakjes of placeholders.
+ */
 export default function Recent({ books = [] }: RecentProps) {
 	const router = useRouter();
 	const { theme } = useSettings();

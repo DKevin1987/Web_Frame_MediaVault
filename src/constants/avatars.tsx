@@ -1,11 +1,21 @@
 import { ImageSourcePropType } from "react-native";
 
+/**
+ * Definieert een beschikbare profielavatar met unieke ID, weergavenaam en lokale afbeeldingsbron.
+ *
+ */
 export interface AvatarOption {
 	id: string;
 	label: string;
 	source: ImageSourcePropType;
 }
 
+/**
+ * Volledige lijst met alle beschikbare standaard profielavatars (`avatar_01` t/m `avatar_18`)
+ * waaruit gebruikers binnen de applicatie kunnen kiezen.
+ *
+ * @type {AvatarOption[]}
+ */
 export const AVATAR_OPTIONS: AvatarOption[] = [
 	{ id: "avatar_01", label: "Avatar 1", source: require("../../assets/avatars/avatar_01.jpg") },
 	{ id: "avatar_02", label: "Avatar 2", source: require("../../assets/avatars/avatar_02.jpg") },
@@ -27,6 +37,14 @@ export const AVATAR_OPTIONS: AvatarOption[] = [
 	{ id: "avatar_18", label: "Avatar 18", source: require("../../assets/avatars/avatar_18.jpg") },
 ];
 
+/**
+ * Zoekt de bijbehorende afbeeldingsbron op basis van een avatar-ID.
+ * Valt automatisch terug op de eerste standaardavatar (`avatar_01`) als de opgegeven ID ontbreekt of ongeldig is.
+ *
+ * @export
+ * @param {?string} [avatarId] - De optionele ID van de gewenste avatar (bijv. `"avatar_01"`).
+ * @returns {ImageSourcePropType} De lokale afbeeldingsbron die direct in een React Native `Image`-component gebruikt kan worden.
+ */
 export function getAvatarSource(avatarId?: string): ImageSourcePropType {
 	const found = AVATAR_OPTIONS.find((item) => item.id === avatarId);
 	return found ? found.source : AVATAR_OPTIONS[0].source;

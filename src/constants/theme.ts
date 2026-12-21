@@ -1,3 +1,10 @@
+/**
+ * Definieert alle kleurtokens voor het uiterlijk van de applicatie (achtergronden, tekstkleuren, randen en knoppen).
+ *
+ * @export
+ * @interface AppTheme
+ * @typedef {AppTheme}
+ */
 export interface AppTheme {
 	background: string;
 	surface: string;
@@ -11,6 +18,11 @@ export interface AppTheme {
 	danger: string;
 }
 
+/**
+ * Kleurenpalet voor het lichte thema (Light Mode) van de applicatie.
+ *
+ * @type {AppTheme}
+ */
 export const LIGHT_THEME: AppTheme = {
 	background: "#ffffff",
 	surface: "#f5f5f5",
@@ -24,6 +36,11 @@ export const LIGHT_THEME: AppTheme = {
 	danger: "#8a0101",
 };
 
+/**
+ * Kleurenpalet voor het donkere thema (Dark Mode) van de applicatie.
+ *
+ * @type {AppTheme}
+ */
 export const DARK_THEME: AppTheme = {
 	background: "#121212",
 	surface: "#1e1e1e",
@@ -37,6 +54,14 @@ export const DARK_THEME: AppTheme = {
 	danger: "#cf2e2e",
 };
 
+/**
+ * Structuur van alle gebruikersvoorkeuren en app-instellingen, zoals weergave,
+ * beveiliging (biometrie/pincode), dataverbruik, meldingen en privacy-opties.
+ *
+ * @export
+ * @interface AppSettings
+ * @typedef {AppSettings}
+ */
 export interface AppSettings {
 	avatarId: string;
 	followSystemTheme: boolean;
@@ -50,6 +75,12 @@ export interface AppSettings {
 	showFriends: boolean;
 }
 
+/**
+ * De standaardwaarden voor alle app-instellingen wanneer een gebruiker de app voor het eerst opent
+ * of wanneer de instellingen worden gereset.
+ *
+ * @type {AppSettings}
+ */
 export const DEFAULT_SETTINGS: AppSettings = {
 	avatarId: "avatar_01",
 	followSystemTheme: true,
@@ -63,5 +94,16 @@ export const DEFAULT_SETTINGS: AppSettings = {
 	showFriends: true,
 };
 
+/**
+ * De unieke opslagsleutel waarmee de app-instellingen in `AsyncStorage` worden bewaard.
+ *
+ * @type {"@app_settings_v1"}
+ */
 export const SETTINGS_STORAGE_KEY = "@app_settings_v1";
+
+/**
+ * De unieke opslagsleutel waarmee het gecachete gebruikersprofiel lokaal in `AsyncStorage` wordt bewaard.
+ *
+ * @type {"@user_profile_v1"}
+ */
 export const USER_PROFILE_STORAGE_KEY = "@user_profile_v1";
