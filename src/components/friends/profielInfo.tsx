@@ -1,66 +1,41 @@
-import { View, Text, Image, Pressable, StyleSheet } from "react-native";
-import { router } from "expo-router";
-import { useSettings } from "@/context/SettingsContext";
 import { getAvatarSource } from "@/constants/avatars";
+import { useAuth } from "@/context/AuthContext";
+import { useSettings } from "@/context/SettingsContext";
+import { Image, StyleSheet, Text, View } from "react-native";
 
 /** De props voor de `ProfielInfo`-component. */
 interface ProfielInfoProps {
-	/** De weergegeven gebruikersnaam (standaard `"Gebruikersnaam"`). */
+	/** Optionele gebruikersnaam; valt terug op `user.userName` uit `AuthContext`. */
 	userName?: string;
-	/** De weergegeven gebruikers-ID of subtekst (standaard `"User_Id"`). */
+	/** Optionele gebruikers-ID; valt terug op `user.id` uit `AuthContext`. */
 	userId?: string;
-	/** Optionele avatar-ID; valt terug op de eigen avatar uit `SettingsContext` als deze ontbreekt. */
+	/** Optionele avatar-ID; valt terug op `user.avatarId` of `settings.avatarId`. */
 	avatarId?: string;
-	/** Optionele klik-handler; navigeert standaard naar `/friendProfiel` als deze niet is opgegeven. */
-	onPress?: () => void;
 }
 
 /**
- * Klikbare profielkaart met avatar, gebruikersnaam en gebruikers-ID.
- * Gebruikt de opgegeven `avatarId` (bijvoorbeeld bij het tonen van een vriend) of anders de eigen avatar uit de instellingen,
- * en voert bij indrukken een aangepaste `onPress`-actie uit of navigeert naar `/friendProfiel`.
- *
- * @param {ProfielInfoProps} props - De component-props.
- * @param {string} [props.userName="Gebruikersnaam"] - De naam van de gebruiker.
- * @param {string} [props.userId="User_Id"] - De ID van de gebruiker.
- * @param {string} [props.avatarId] - Optionele specifieke avatar-ID.
- * @param {() => void} [props.onPress] - Optionele callback bij het indrukken van de profielkaart.
- * @returns {React.JSX.Element} Een klikbare rij met profielfoto, naam en ID.
+ * Profielkaart met avatar, gebruikersnaam en gebruikers-ID van de ingelogde accounteigenaar.
  */
-export default function ProfielInfo({
-	userName = "Gebruikersnaam",
-	userId = "User_Id",
-	avatarId,
-	onPress,
-}: ProfielInfoProps) {
+export default function ProfielInfo({ userName, userId, avatarId }: ProfielInfoProps) {
 	const { theme, settings } = useSettings();
+	const { user } = useAuth();
 
-	// Gebruik meegegeven avatarId (bijv. van een vriend), anders je eigen avatar uit SettingsContext
-	const activeAvatar = avatarId ?? settings.avatarId;
-
-	const handlePress = () => {
-		if (onPress) {
-			onPress();
-		} else {
-			router.push("/friendProfiel");
-		}
-	};
+	const activeUserName = userName || user?.userName || "Gebruikersnaam";
+	const activeUserId = userId || user?.id || "User_Id";
+	const activeAvatar = avatarId ?? user?.avatarId ?? settings.avatarId;
 
 	return (
-		<Pressable style={styles.profielContainer} onPress={handlePress}>
-			<Image
-				style={[styles.profielPic, { borderColor: theme.border }]}
-				source={getAvatarSource(activeAvatar)}
-			/>
+		<View style={styles.profielContainer}>
+			<Image style={[styles.profielPic, { borderColor: theme.border }]} source={getAvatarSource(activeAvatar)} />
 			<View style={styles.profielIdContainer}>
 				<Text style={[styles.profielName, { color: theme.text }]} numberOfLines={1}>
-					{userName}
+					{activeUserName}
 				</Text>
 				<Text style={[styles.profielId, { color: theme.textSecondary }]} numberOfLines={1}>
-					{userId}
+					{activeUserId}
 				</Text>
 			</View>
-		</Pressable>
+		</View>
 	);
 }
 

@@ -1,14 +1,16 @@
-import { useState } from "react";
-import { View, Text, Pressable, StyleSheet, Image } from "react-native";
-import { useSettings } from "@/context/SettingsContext";
 import { getAvatarSource } from "@/constants/avatars";
+import { useAuth } from "@/context/AuthContext";
+import { useSettings } from "@/context/SettingsContext";
+import { supabase } from "@/services/supabase/supabase";
+import { useState } from "react";
+import { Image, Pressable, StyleSheet, Text, View } from "react-native";
 import SelectAvatar from "./selectAvatar";
 
 /** De props voor de `AccountInfo`-component. */
 interface AccountInfoProps {
-	/** De weergegeven gebruikersnaam van het account (standaard `"Gebruikersnaam"`). */
+	/** Optionele gebruikersnaam; valt terug op `user.userName` uit `AuthContext`. */
 	username?: string;
-	/** Het weergegeven e-mailadres van het account (standaard `"E-mailadres"`). */
+	/** Optionele e-mailadres; valt terug op `user.email` uit `AuthContext`. */
 	email?: string;
 	/**
 	 * Optionele callback die wordt aangeroepen nadat de gebruiker een nieuwe avatar heeft gekozen.
@@ -20,24 +22,33 @@ interface AccountInfoProps {
 
 /**
  * Overzichtscomponent op het accountscherm die de huidige profielfoto, gebruikersnaam en het e-mailadres toont.
- * Biedt een knop om via de `SelectAvatar`-modal een nieuwe profielfoto te kiezen en slaat deze direct op in `SettingsContext`.
- *
- * @param {AccountInfoProps} props - De component-props.
- * @param {string} [props.username="Gebruikersnaam"] - De gebruikersnaam van het account.
- * @param {string} [props.email="E-mailadres"] - Het e-mailadres van het account.
- * @param {(newAvatarId: string) => void} [props.onSelectAvatar] - Optionele handler die wordt uitgevoerd bij het wijzigen van de avatar.
- * @returns {React.JSX.Element} Een sectie met accountgegevens, profielfoto en de modal voor avatarselectie.
+ * Biedt een knop om via de `SelectAvatar`-modal een nieuwe profielfoto te kiezen en slaat deze op in Supabase en `SettingsContext`.
  */
-export default function AccountInfo({
-	username = "Gebruikersnaam",
-	email = "E-mailadres",
-	onSelectAvatar,
-}: AccountInfoProps) {
+export default function AccountInfo({ username, email, onSelectAvatar }: AccountInfoProps) {
 	const { theme, settings, updateSetting } = useSettings();
+	const { user, refreshProfile } = useAuth();
 	const [modalVisible, setModalVisible] = useState(false);
 
+	// Gebruik meegegeven props of val terug op de gegevens van de ingelogde gebruiker
+	const activeUsername = username || user?.userName || "Gebruikersnaam";
+	const activeEmail = email || user?.email || "E-mailadres";
+	const activeAvatar = user?.avatarId ?? settings.avatarId;
+
 	const handleAvatarChange = async (newId: string) => {
+		// 1. Update lokaal in SettingsContext voor directe feedback
 		await updateSetting("avatarId", newId);
+
+		// 2. Sla op in Supabase zodat het profiel & vriendenlijst ook up-to-date zijn
+		if (user?.id) {
+			const { error } = await supabase.from("profiles").update({ avatar_id: newId }).eq("id", user.id);
+
+			if (!error) {
+				await refreshProfile();
+			} else {
+				console.error("Fout bij opslaan avatar in Supabase:", error.message);
+			}
+		}
+
 		onSelectAvatar?.(newId);
 	};
 
@@ -46,18 +57,15 @@ export default function AccountInfo({
 			<Text style={[styles.sectionTitle, { color: theme.text }]}>Accountgegevens:</Text>
 
 			<View style={styles.avatarRow}>
-				<Image
-					source={getAvatarSource(settings.avatarId)}
-					style={[styles.avatarPreview, { borderColor: theme.border }]}
-				/>
+				<Image source={getAvatarSource(activeAvatar)} style={[styles.avatarPreview, { borderColor: theme.border }]} />
 			</View>
 
 			<View style={[styles.infoBox, { borderColor: theme.border, backgroundColor: theme.surface }]}>
-				<Text style={[styles.infoText, { color: theme.text }]}>{username}</Text>
+				<Text style={[styles.infoText, { color: theme.text }]}>{activeUsername}</Text>
 			</View>
 
 			<View style={[styles.infoBox, { borderColor: theme.border, backgroundColor: theme.surface }]}>
-				<Text style={[styles.infoText, { color: theme.text }]}>{email}</Text>
+				<Text style={[styles.infoText, { color: theme.text }]}>{activeEmail}</Text>
 			</View>
 
 			<Pressable
@@ -70,14 +78,12 @@ export default function AccountInfo({
 				]}
 				onPress={() => setModalVisible(true)}
 			>
-				<Text style={[styles.buttonText, { color: theme.secondaryButtonText }]}>
-					Profiel foto wijzigen
-				</Text>
+				<Text style={[styles.buttonText, { color: theme.secondaryButtonText }]}>Profiel foto wijzigen</Text>
 			</Pressable>
 
 			<SelectAvatar
 				visible={modalVisible}
-				selectedAvatarId={settings.avatarId}
+				selectedAvatarId={activeAvatar}
 				onSelect={handleAvatarChange}
 				onClose={() => setModalVisible(false)}
 			/>
